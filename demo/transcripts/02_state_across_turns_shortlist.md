@@ -1,18 +1,30 @@
 # Demo 2: Multi-Turn State & Shortlist Merging (with Batch Add)
 
-> Mode: `Deterministic DemoToolCallingModel driving real LangGraph create_agent + tools + reducer` | LangChain `create_agent` + `CatalogModelMiddleware`
+> Mode: `Live LLM (ChatOpenAI)` | LangChain `create_agent` + `CatalogModelMiddleware`
 
 ## Turn 1
 **User:** Find FST-HB-M12X50
 
-**Tool Call:** `search_products({"query": "FST-HB-M12X50"})`
+**Tool Call:** `search_products({"category": null, "query": "FST-HB-M12X50"})`
 **Tool Result (search_products):**
 ```json
 {"status": "auto_selected", "query": "FST-HB-M12X50", "selected_product": {"id": "P-0001", "code": "FST-HB-M12X50", "name": "Hex Bolt M12 x 50mm", "category": "Fasteners", "price": 1.85, "currency": "MYR", "uom": "PCS", "stock": 420, "description": "Grade 8.8 zinc-plated hexagon head bolt, coarse thread, 50mm shank."}, "score": 1.2599, "confidence": 1.0, "message": "Auto-selected P-0001 (Hex Bolt M12 x 50mm) with confidence 1.00."}
 ```
 
 **Agent:**
-Found exact/high-confidence match **P-0001** (`FST-HB-M12X50` — Hex Bolt M12 x 50mm). Selected it for you.
+Here’s the product that matches **FST‑HB‑M12X50**:
+
+| **Product ID** | **Code** | **Name** | **Category** | **Price** | **UOM** | **Stock** |
+|----------------|----------|----------|--------------|-----------|---------|-----------|
+| **P‑0001** | FST‑HB‑M12X50 | Hex Bolt M12 × 50 mm | Fasteners | **MYR 1.85** per PCS | PCS | 420 units |
+
+**Description:** Grade 8.8 zinc‑plated hexagon head bolt, coarse thread, 50 mm shank.
+
+Would you like to:
+
+1. **Add this item to your shortlist** (specify quantity), or  
+2. **View more details** (e.g., dimensions, material), or  
+3. **Search for something else**?
 
 ## Turn 2
 **User:** Add 2 of them to my shortlist
@@ -24,11 +36,31 @@ Found exact/high-confidence match **P-0001** (`FST-HB-M12X50` — Hex Bolt M12 x
 ```
 
 **Agent:**
-Updated shortlist (added): 2 x P-0001 (Hex Bolt M12 x 50mm).
+✅ Added **2 × P‑0001 (Hex Bolt M12 × 50 mm)** to your shortlist.
+
+Your current shortlist now contains:
+
+| Product ID | Name | Quantity | Unit Price (MYR) | Sub‑total (MYR) |
+|------------|------|----------|------------------|----------------|
+| P‑0001 | Hex Bolt M12 × 50 mm | 2 | 1.85 | 3.70 |
+
+**Running total:** **MYR 3.70**
+
+Let me know if you’d like to:
+
+- Add more items (just give the product code or name and quantity),  
+- View the full shortlist again,  
+- Remove or change quantities, or  
+- Search for another product.
 
 ## Turn 3
 **User:** Add 3 more of P-0001 and 4 of P-0004, then show my shortlist
 
+**Tool Call:** `search_products({"category": null, "query": "P-0004"})`
+**Tool Result (search_products):**
+```json
+{"status": "auto_selected", "query": "P-0004", "selected_product": {"id": "P-0004", "code": "FST-HN-M12", "name": "Hex Nut M12", "category": "Fasteners", "price": 0.35, "currency": "MYR", "uom": "PCS", "stock": 2400, "description": "Grade 8 zinc-plated hexagon nut to suit M12 coarse thread."}, "score": 0.991, "confidence": 0.991, "message": "Auto-selected P-0004 (Hex Nut M12) with confidence 0.99."}
+```
 **Tool Call:** `add_to_shortlist({"items": [{"product_id": "P-0001", "quantity": 3}, {"product_id": "P-0004", "quantity": 4}]})`
 **Tool Result (add_to_shortlist):**
 ```json
@@ -41,13 +73,24 @@ Updated shortlist (added): 2 x P-0001 (Hex Bolt M12 x 50mm).
 ```
 
 **Agent:**
-Current shortlist:
-- P-0001 (Hex Bolt M12 x 50mm): qty 5 -> MYR 9.25
-- P-0004 (Hex Nut M12): qty 4 -> MYR 1.40
-**Running total:** MYR 10.65 (9 total units)
+### Your Updated Shortlist
+
+| Product ID | Code | Name | Quantity | Unit Price (MYR) | Sub‑total (MYR) |
+|------------|------|------|----------|------------------|----------------|
+| **P‑0001** | FST‑HB‑M12X50 | Hex Bolt M12 × 50 mm | **5** | 1.85 | **9.25** |
+| **P‑0004** | FST‑HN‑M12 | Hex Nut M12 | **4** | 0.35 | **1.40** |
+
+**Running total:** **MYR 10.65** (9 items total)
+
+Let me know if you’d like to:
+
+- Add more products,  
+- Adjust quantities or remove items,  
+- Proceed to checkout, or  
+- Search for something else.
 
 ---
 ## Final Agent State Snapshot
-- `middleware.call_count`: `7`
-- `selected_product`: `P-0001`
+- `middleware.call_count`: `8`
+- `selected_product`: `P-0004`
 - `shortlist`: `[{"id": "P-0001", "code": "FST-HB-M12X50", "name": "Hex Bolt M12 x 50mm", "price": 1.85, "currency": "MYR", "uom": "PCS", "stock": 420, "quantity": 5}, {"id": "P-0004", "code": "FST-HN-M12", "name": "Hex Nut M12", "price": 0.35, "currency": "MYR", "uom": "PCS", "stock": 2400, "quantity": 4}]`

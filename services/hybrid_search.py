@@ -135,15 +135,17 @@ def _keyword_score_and_exact(
     if not q_norm:
         return 0.0, False
 
+    id_norm = normalize_code(row.get("id") or "")
     code_norm = normalize_code(row.get("code") or "")
     name_norm = normalize_code(row.get("name") or "")
     q_compact = _compact(q_norm)
     code_compact = _compact(code_norm)
     name_compact = _compact(name_norm)
 
-    # Exact match against normalized code or name
+    # Exact match against normalized id, code, or name
     is_exact = bool(
-        q_norm == code_norm
+        (id_norm and q_norm == id_norm)
+        or q_norm == code_norm
         or q_norm == name_norm
         or (q_compact and (q_compact == code_compact or q_compact == name_compact))
     )
