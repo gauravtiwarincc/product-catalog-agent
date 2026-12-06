@@ -32,10 +32,14 @@ def resolve_chat_model(model_name: Optional[str] = None) -> BaseChatModel:
         return ChatOpenAI(model=model_name, temperature=0)
 
     env_model = os.getenv("MODEL_NAME")
+    base_url = os.getenv("OPENAI_BASE_URL") or os.getenv("OPENAI_API_BASE")
     if os.getenv("OPENAI_API_KEY"):
         from langchain_openai import ChatOpenAI
 
-        return ChatOpenAI(model=env_model or "gpt-4o-mini", temperature=0)
+        kwargs = {"model": env_model or "gpt-4o-mini", "temperature": 0}
+        if base_url:
+            kwargs["base_url"] = base_url
+        return ChatOpenAI(**kwargs)
 
     if os.getenv("ANTHROPIC_API_KEY"):
         from langchain_anthropic import ChatAnthropic
