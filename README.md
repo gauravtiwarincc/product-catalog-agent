@@ -77,6 +77,12 @@ Requires `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in `.env`:
 python -m agent.cli
 ```
 
+### 5. Run Local Web GUI (Great for Interactive Testing & Demo Recording)
+Starts a zero-dependency web UI at `http://127.0.0.1:8000` with one-click demo prompts, tool call traces, and a live `AgentState` (`selected_product` + `shortlist` + middleware telemetry) sidebar:
+```bash
+python -m agent.web
+```
+
 ## Bonus Feature Implemented
 
 - **Batch operations:** `add_to_shortlist` accepts an `items` list (e.g. `"add 5 of P-0001 and 3 of P-0004"`) in a single turn, and `add_shortlist_items` merges duplicate IDs and sums quantities deterministically.
